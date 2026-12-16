@@ -81,6 +81,10 @@ export class StudentView {
 
   _renderStep() {
     this._stopStream('cameraStream');
+    if (this._placeResizeObs) {
+      this._placeResizeObs.disconnect();
+      this._placeResizeObs = null;
+    }
     if (this.step !== 'live') {
       this._stopStream('arStream');
       this.arActive = false;
@@ -421,7 +425,7 @@ export class StudentView {
 
         <!-- 실제 눈밭 배경 위 드래그 캔버스 -->
         <div class="relative flex-1 overflow-hidden bg-slate-900">
-          <canvas id="pl-canvas" class="touch-canvas block w-full h-full"></canvas>
+          <canvas id="pl-canvas" class="touch-canvas stage-canvas"></canvas>
           <div class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-slate-900/75 backdrop-blur-md text-xs font-bold text-emerald-200 border border-emerald-400/30 whitespace-nowrap">
             뒤로 놓으면 작게, 앞으로 놓으면 크게 서요!
           </div>
@@ -504,6 +508,10 @@ export class StudentView {
       ctx.restore();
     };
 
+    if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+      this._placeResizeObs = new ResizeObserver(() => drawPreview());
+      this._placeResizeObs.observe(canvas.parentElement);
+    }
     bgImg.onload = () => { bgOk = true; drawPreview(); };
     bgImg.src = this.bgUrl;
     treeImg.onload = () => { treeOk = true; drawPreview(); };
@@ -575,12 +583,12 @@ export class StudentView {
      ========================================================= */
   _renderLiveStep() {
     this.root.innerHTML = `
-      <div class="relative w-full h-full overflow-hidden bg-slate-950">
+      <div class="stage-root bg-slate-950">
         <!-- AR 모드용 실시간 후면 카메라 영상 (평소 숨김) -->
         <video id="ar-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
 
         <!-- 라이브 마을 투명/일반 캔버스 -->
-        <canvas id="st-live-canvas" class="touch-canvas relative z-10 block w-full h-full"></canvas>
+        <canvas id="st-live-canvas" class="touch-canvas stage-canvas z-10"></canvas>
 
         <!-- 상단 학생 조작 바 -->
         <div class="fixed top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
@@ -725,6 +733,10 @@ export class StudentView {
   destroy() {
     this._stopStream('cameraStream');
     this._stopStream('arStream');
+    if (this._placeResizeObs) {
+      this._placeResizeObs.disconnect();
+      this._placeResizeObs = null;
+    }
     clearTimeout(this.pollTimer);
     clearTimeout(this._toastTimer);
     this.engine?.destroy();
