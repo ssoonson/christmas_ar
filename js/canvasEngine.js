@@ -61,7 +61,13 @@ export class ChristmasVillageCanvas {
     window.addEventListener('pointerup', this._onPointerUp);
     window.addEventListener('pointercancel', this._onPointerUp);
 
+    if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+      this._resizeObserver = new ResizeObserver(() => this._handleResize());
+      this._resizeObserver.observe(canvas.parentElement);
+    }
+
     this._handleResize();
+    requestAnimationFrame(() => this._handleResize());
     this.running = true;
     this.lastTime = performance.now();
     this._raf = requestAnimationFrame((t) => this._loop(t));
@@ -184,6 +190,10 @@ export class ChristmasVillageCanvas {
   destroy() {
     this.running = false;
     cancelAnimationFrame(this._raf);
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
     window.removeEventListener('resize', this._onResize);
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     window.removeEventListener('pointermove', this._onPointerMove);
@@ -197,14 +207,14 @@ export class ChristmasVillageCanvas {
     const rect = this.canvas.parentElement
       ? this.canvas.parentElement.getBoundingClientRect()
       : { width: window.innerWidth, height: window.innerHeight };
-    this.width = Math.max(320, rect.width);
-    this.height = Math.max(240, rect.height);
+    const w = rect.width > 0 ? rect.width : window.innerWidth;
+    const h = rect.height > 0 ? rect.height : window.innerHeight;
+    this.width = Math.max(320, w);
+    this.height = Math.max(240, h);
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
-    this.canvas.style.width = `${this.width}px`;
-    this.canvas.style.height = `${this.height}px`;
   }
 
   normToScreen(nx, ny, w = this.width, h = this.height) {
