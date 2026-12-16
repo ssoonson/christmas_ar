@@ -44,9 +44,9 @@ export class TeacherView {
 
   _renderLayout() {
     this.root.innerHTML = `
-      <div class="relative w-full h-full overflow-hidden bg-slate-950">
+      <div class="stage-root bg-slate-950">
         <!-- 메인 60fps 크리스마스 마을 캔버스 -->
-        <canvas id="teacher-canvas" class="touch-canvas block w-full h-full"></canvas>
+        <canvas id="teacher-canvas" class="touch-canvas stage-canvas"></canvas>
 
         <!-- 좌측 상단 방 상태 배지 -->
         <div class="teacher-toolbar fixed top-4 left-4 z-20 flex items-center gap-2">
