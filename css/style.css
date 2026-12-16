@@ -1,0 +1,75 @@
+/* =========================================================
+   살아 움직이는 크리스마스 트리 마을 — 공용 스타일
+   ========================================================= */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.touch-canvas {
+  touch-action: none;
+}
+
+/* 누끼 편집용 투명 체크무늬 배경 */
+.checker-bg {
+  background-color: #1e293b;
+  background-image:
+    linear-gradient(45deg, #334155 25%, transparent 25%),
+    linear-gradient(-45deg, #334155 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #334155 75%),
+    linear-gradient(-45deg, transparent 75%, #334155 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+}
+
+/* 교사 플로팅 툴바 반투명 자동 페이드 */
+.teacher-toolbar {
+  opacity: 0.72;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.teacher-toolbar:hover,
+.teacher-toolbar:focus-within,
+.teacher-toolbar.active {
+  opacity: 1;
+}
+
+/* 저학년 터치 친화 대형 버튼 (최소 64px 권장 준수) */
+.student-btn {
+  min-width: 64px;
+  min-height: 64px;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.student-btn:active {
+  transform: scale(0.95);
+}
+
+/* 커스텀 슬라이더 */
+input[type="range"] {
+  accent-color: #34d399;
+}
+
+/* 토스트 알림 애니메이션 */
+@keyframes toastPop {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.toast-pop {
+  animation: toastPop 0.22s ease-out forwards;
+}
+
+/* QR 코드 캔버스 선명화 */
+.qr-container img,
+.qr-container canvas,
+.qr-container svg {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
